@@ -1,0 +1,49 @@
+{
+  "agent_name": "Evidence Processor Agent",
+  "agent_id": "69985b0fafc03b530a0273e7",
+  "agent_type": "json",
+  "accessor": "json",
+  "has_module_outputs": false,
+  "response_format": {
+    "type": "json_schema",
+    "json_schema": {
+      "name": "EvidenceProcessorResponse",
+      "strict": true,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "action": { "type": "string", "description": "Action performed: upload, verify, search, get" },
+          "evidence_id": { "type": "string", "description": "UUID of the evidence" },
+          "file_name": { "type": "string", "description": "Original file name" },
+          "file_hash": { "type": "string", "description": "SHA-256 hash of the file" },
+          "file_size": { "type": "string", "description": "File size in human-readable format" },
+          "case_id": { "type": "string", "description": "Associated case UUID" },
+          "source": { "type": "string", "description": "Source of the evidence" },
+          "reliability_score": { "type": "number", "description": "Reliability score 0-100" },
+          "metadata": { "type": "string", "description": "JSON string of extracted metadata" },
+          "evidence_list": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "evidence_id": { "type": "string" },
+                "file_name": { "type": "string" },
+                "file_hash": { "type": "string" },
+                "source": { "type": "string" },
+                "reliability_score": { "type": "number" },
+                "created_at": { "type": "string" }
+              },
+              "required": ["evidence_id", "file_name", "file_hash", "source", "reliability_score", "created_at"],
+              "additionalProperties": false
+            },
+            "description": "List of evidence items"
+          },
+          "message": { "type": "string", "description": "Human-readable response message" },
+          "audit_entry": { "type": "string", "description": "Audit log entry for this action" }
+        },
+        "required": ["action", "evidence_id", "file_name", "file_hash", "file_size", "case_id", "source", "reliability_score", "metadata", "evidence_list", "message", "audit_entry"],
+        "additionalProperties": false
+      }
+    }
+  }
+}

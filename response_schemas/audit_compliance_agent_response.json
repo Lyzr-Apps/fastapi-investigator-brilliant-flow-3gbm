@@ -1,0 +1,68 @@
+{
+  "agent_name": "Audit & Compliance Agent",
+  "agent_id": "69985b0fd956b79390da1615",
+  "description": "Queries audit logs and answers natural-language compliance questions (e.g., \"Who accessed Case X last week?\"). Summarizes activity patterns and flags anomalies. Read-only access.",
+  "agent_type": "json",
+  "accessor": "result",
+  "auto_generated": true,
+  "response_schema": {
+    "query_type": "string",
+    "answer": "string",
+    "audit_entries": [
+      {
+        "log_id": "string",
+        "timestamp": "string",
+        "user": "string",
+        "action": "string",
+        "object_type": "string",
+        "object_id": "string",
+        "details": "string"
+      }
+    ],
+    "anomalies": [
+      {
+        "type": "string",
+        "description": "string",
+        "severity": "string",
+        "timestamp": "string"
+      }
+    ],
+    "summary": "string",
+    "total_events": "number",
+    "message": "string"
+  },
+  "example_response": {
+    "query_type": "Type: search, compliance_question, anomaly_detection, summary",
+    "answer": "Natural language answer to the compliance question",
+    "audit_entries": [
+      {
+        "log_id": "sample string",
+        "timestamp": "sample string",
+        "user": "sample string",
+        "action": "sample string",
+        "object_type": "sample string",
+        "object_id": "sample string",
+        "details": "sample string"
+      }
+    ],
+    "anomalies": [
+      {
+        "type": "sample string",
+        "description": "sample string",
+        "severity": "sample string",
+        "timestamp": "sample string"
+      }
+    ],
+    "summary": "Summary of activity patterns",
+    "total_events": 0,
+    "message": "Human-readable response message"
+  },
+  "has_module_outputs": true,
+  "module_outputs_example": {
+    "artifact_files": [
+      {
+        "file_url": "https://example.com/file.pdf"
+      }
+    ]
+  }
+}

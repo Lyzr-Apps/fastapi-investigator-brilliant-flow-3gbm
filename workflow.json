@@ -1,0 +1,89 @@
+{
+  "name": "InvestiGate - Investigative Case Management Platform",
+  "description": "A multi-agent investigative case management platform with 4 independent agents handling case lifecycle, entity intelligence, evidence processing, and audit compliance.",
+  "pattern": "multiple_independent_agents",
+  "nodes": [
+    {
+      "id": "input_node",
+      "type": "Input",
+      "label": "User Authentication & Dashboard",
+      "nodeCategory": "input"
+    },
+    {
+      "id": "case_management_agent",
+      "type": "Agent",
+      "label": "Case Management Agent",
+      "nodeCategory": "agent",
+      "agent_id": "69985b0fc32baa328efdb28f",
+      "agent_name": "Case Management Agent",
+      "description": "Handles creation, retrieval, updating, and status transitions of investigative cases. Interprets natural-language queries to search/filter cases by status, date, or assignee. Writes all actions to audit log.",
+      "provider": "OpenAI",
+      "model": "gpt-4.1",
+      "temperature": 0.2,
+      "top_p": 1,
+      "agent_type": "json",
+      "capabilities": ["text"]
+    },
+    {
+      "id": "entity_intelligence_agent",
+      "type": "Agent",
+      "label": "Entity Intelligence Agent",
+      "nodeCategory": "agent",
+      "agent_id": "69985b0f9cb8e41088ffb138",
+      "agent_name": "Entity Intelligence Agent",
+      "description": "Manages CRUD for entities (persons, businesses, phones, vehicles, locations, accounts) within a case. Parses user input to structure entity metadata as JSONB. Logs all operations.",
+      "provider": "OpenAI",
+      "model": "gpt-4.1",
+      "temperature": 0.2,
+      "top_p": 1,
+      "agent_type": "json",
+      "capabilities": ["text"]
+    },
+    {
+      "id": "evidence_processor_agent",
+      "type": "Agent",
+      "label": "Evidence Processor Agent",
+      "nodeCategory": "agent",
+      "agent_id": "69985b0fafc03b530a0273e7",
+      "agent_name": "Evidence Processor Agent",
+      "description": "Processes evidence uploads — generates SHA-256 file hashes, extracts and structures metadata into JSONB, assigns initial reliability scores, and stores file references. Logs all evidence operations.",
+      "provider": "OpenAI",
+      "model": "gpt-4.1",
+      "temperature": 0.2,
+      "top_p": 1,
+      "agent_type": "json",
+      "capabilities": ["text"]
+    },
+    {
+      "id": "audit_compliance_agent",
+      "type": "Agent",
+      "label": "Audit & Compliance Agent",
+      "nodeCategory": "agent",
+      "agent_id": "69985b0fd956b79390da1615",
+      "agent_name": "Audit & Compliance Agent",
+      "description": "Queries audit logs and answers natural-language compliance questions (e.g., 'Who accessed Case X last week?'). Summarizes activity patterns and flags anomalies. Read-only access.",
+      "provider": "OpenAI",
+      "model": "gpt-4.1",
+      "temperature": 0.3,
+      "top_p": 1,
+      "agent_type": "json",
+      "capabilities": ["text"]
+    },
+    {
+      "id": "output_node",
+      "type": "Output",
+      "label": "Response Output",
+      "nodeCategory": "end"
+    }
+  ],
+  "edges": [
+    { "source": "input_node", "target": "case_management_agent" },
+    { "source": "input_node", "target": "entity_intelligence_agent" },
+    { "source": "input_node", "target": "evidence_processor_agent" },
+    { "source": "input_node", "target": "audit_compliance_agent" },
+    { "source": "case_management_agent", "target": "output_node" },
+    { "source": "entity_intelligence_agent", "target": "output_node" },
+    { "source": "evidence_processor_agent", "target": "output_node" },
+    { "source": "audit_compliance_agent", "target": "output_node" }
+  ]
+}

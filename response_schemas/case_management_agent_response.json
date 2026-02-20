@@ -1,0 +1,54 @@
+{
+  "agent_name": "Case Management Agent",
+  "agent_id": "69985b0fc32baa328efdb28f",
+  "description": "Handles creation, retrieval, updating, and status transitions of investigative cases. Interprets natural-language queries to search/filter cases by status, date, or assignee. Writes all actions to audit log.",
+  "agent_type": "json",
+  "accessor": "result",
+  "auto_generated": true,
+  "response_schema": {
+    "action": "string",
+    "case_id": "string",
+    "case_title": "string",
+    "case_status": "string",
+    "case_summary": "string",
+    "assigned_to": "string",
+    "created_at": "string",
+    "updated_at": "string",
+    "cases_list": [
+      {
+        "case_id": "string",
+        "title": "string",
+        "status": "string",
+        "creator": "string",
+        "created_at": "string",
+        "entity_count": "number",
+        "evidence_count": "number"
+      }
+    ],
+    "message": "string",
+    "audit_entry": "string"
+  },
+  "example_response": {
+    "action": "Action performed: create, update, search, status_change, get",
+    "case_id": "UUID of the case",
+    "case_title": "Title of the case",
+    "case_status": "Status: open, in_progress, closed, archived",
+    "case_summary": "Summary/description of the case",
+    "assigned_to": "Assignee of the case",
+    "created_at": "Creation timestamp",
+    "updated_at": "Last update timestamp",
+    "cases_list": [
+      {
+        "case_id": "sample string",
+        "title": "sample string",
+        "status": "sample string",
+        "creator": "sample string",
+        "created_at": "sample string",
+        "entity_count": 0,
+        "evidence_count": 0
+      }
+    ],
+    "message": "Human-readable response message",
+    "audit_entry": "Audit log entry for this action"
+  }
+}

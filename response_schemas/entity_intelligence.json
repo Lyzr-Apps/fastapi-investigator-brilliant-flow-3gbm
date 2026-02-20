@@ -1,0 +1,46 @@
+{
+  "agent_name": "Entity Intelligence Agent",
+  "agent_id": "69985b0f9cb8e41088ffb138",
+  "agent_type": "json",
+  "accessor": "json",
+  "has_module_outputs": false,
+  "response_format": {
+    "type": "json_schema",
+    "json_schema": {
+      "name": "EntityIntelligenceResponse",
+      "strict": true,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "action": { "type": "string", "description": "Action performed: create, update, delete, search, get" },
+          "entity_id": { "type": "string", "description": "UUID of the entity" },
+          "entity_name": { "type": "string", "description": "Name of the entity" },
+          "entity_type": { "type": "string", "description": "Type: person, business, phone, vehicle, location, account" },
+          "case_id": { "type": "string", "description": "Associated case UUID" },
+          "metadata": { "type": "string", "description": "JSON string of structured metadata (JSONB)" },
+          "entities_list": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "entity_id": { "type": "string" },
+                "name": { "type": "string" },
+                "type": { "type": "string" },
+                "case_id": { "type": "string" },
+                "created_at": { "type": "string" },
+                "metadata_preview": { "type": "string" }
+              },
+              "required": ["entity_id", "name", "type", "case_id", "created_at", "metadata_preview"],
+              "additionalProperties": false
+            },
+            "description": "List of entities for search results"
+          },
+          "message": { "type": "string", "description": "Human-readable response message" },
+          "audit_entry": { "type": "string", "description": "Audit log entry for this action" }
+        },
+        "required": ["action", "entity_id", "entity_name", "entity_type", "case_id", "metadata", "entities_list", "message", "audit_entry"],
+        "additionalProperties": false
+      }
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "agent_name": "Case Management Agent",
+  "agent_id": "69985b0fc32baa328efdb28f",
+  "agent_type": "json",
+  "accessor": "json",
+  "has_module_outputs": false,
+  "response_format": {
+    "type": "json_schema",
+    "json_schema": {
+      "name": "CaseManagementResponse",
+      "strict": true,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "action": { "type": "string", "description": "Action performed: create, update, search, status_change, get" },
+          "case_id": { "type": "string", "description": "UUID of the case" },
+          "case_title": { "type": "string", "description": "Title of the case" },
+          "case_status": { "type": "string", "description": "Status: open, in_progress, closed, archived" },
+          "case_summary": { "type": "string", "description": "Summary/description of the case" },
+          "assigned_to": { "type": "string", "description": "Assignee of the case" },
+          "created_at": { "type": "string", "description": "Creation timestamp" },
+          "updated_at": { "type": "string", "description": "Last update timestamp" },
+          "cases_list": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "case_id": { "type": "string" },
+                "title": { "type": "string" },
+                "status": { "type": "string" },
+                "creator": { "type": "string" },
+                "created_at": { "type": "string" },
+                "entity_count": { "type": "number" },
+                "evidence_count": { "type": "number" }
+              },
+              "required": ["case_id", "title", "status", "creator", "created_at", "entity_count", "evidence_count"],
+              "additionalProperties": false
+            },
+            "description": "List of cases for search results"
+          },
+          "message": { "type": "string", "description": "Human-readable response message" },
+          "audit_entry": { "type": "string", "description": "Audit log entry for this action" }
+        },
+        "required": ["action", "case_id", "case_title", "case_status", "case_summary", "assigned_to", "created_at", "updated_at", "cases_list", "message", "audit_entry"],
+        "additionalProperties": false
+      }
+    }
+  }
+}

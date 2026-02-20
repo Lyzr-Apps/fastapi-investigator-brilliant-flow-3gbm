@@ -1,0 +1,48 @@
+{
+  "agent_name": "Entity Intelligence Agent",
+  "agent_id": "69985b0f9cb8e41088ffb138",
+  "description": "Manages CRUD for entities (persons, businesses, phones, vehicles, locations, accounts) within a case. Parses user input to structure entity metadata as JSONB. Logs all operations.",
+  "agent_type": "json",
+  "accessor": "result",
+  "auto_generated": true,
+  "response_schema": {
+    "action": "string",
+    "entity_id": "string",
+    "entity_name": "string",
+    "entity_type": "string",
+    "case_id": "string",
+    "metadata": "string",
+    "entities_list": [
+      {
+        "entity_id": "string",
+        "name": "string",
+        "type": "string",
+        "case_id": "string",
+        "created_at": "string",
+        "metadata_preview": "string"
+      }
+    ],
+    "message": "string",
+    "audit_entry": "string"
+  },
+  "example_response": {
+    "action": "Action performed: create, update, delete, search, get",
+    "entity_id": "UUID of the entity",
+    "entity_name": "Name of the entity",
+    "entity_type": "Type: person, business, phone, vehicle, location, account",
+    "case_id": "Associated case UUID",
+    "metadata": "JSON string of structured metadata (JSONB)",
+    "entities_list": [
+      {
+        "entity_id": "sample string",
+        "name": "sample string",
+        "type": "sample string",
+        "case_id": "sample string",
+        "created_at": "sample string",
+        "metadata_preview": "sample string"
+      }
+    ],
+    "message": "Human-readable response message",
+    "audit_entry": "Audit log entry for this action"
+  }
+}
