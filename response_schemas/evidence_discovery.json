@@ -1,0 +1,155 @@
+{
+  "agent_name": "Evidence Discovery Agent",
+  "agent_id": "6999bda5d6e885c792a4d549",
+  "agent_type": "json",
+  "accessor": "json",
+  "has_module_outputs": false,
+  "response_format": {
+    "type": "json_schema",
+    "json_schema": {
+      "name": "EvidenceDiscoveryResponse",
+      "strict": true,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "action": { "type": "string", "description": "Action performed: search, analyze, import, get_session" },
+          "session_id": { "type": "string", "description": "UUID of the discovery session" },
+          "search_query": { "type": "string", "description": "The original search query" },
+          "sources_queried": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "List of data sources queried"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "result_id": { "type": "string" },
+                "source_name": { "type": "string" },
+                "title": { "type": "string" },
+                "snippet": { "type": "string" },
+                "date": { "type": "string" },
+                "url": { "type": "string" },
+                "extracted_entities": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": { "type": "string" },
+                      "type": { "type": "string" }
+                    },
+                    "required": ["name", "type"],
+                    "additionalProperties": false
+                  }
+                },
+                "relevance_score": { "type": "number" },
+                "cluster_id": { "type": "string" },
+                "metadata": { "type": "string" }
+              },
+              "required": ["result_id", "source_name", "title", "snippet", "date", "url", "extracted_entities", "relevance_score", "cluster_id", "metadata"],
+              "additionalProperties": false
+            },
+            "description": "Discovery search results"
+          },
+          "clusters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cluster_id": { "type": "string" },
+                "label": { "type": "string" },
+                "result_count": { "type": "number" },
+                "common_entities": {
+                  "type": "array",
+                  "items": { "type": "string" }
+                }
+              },
+              "required": ["cluster_id", "label", "result_count", "common_entities"],
+              "additionalProperties": false
+            },
+            "description": "Result clusters"
+          },
+          "ai_insights": {
+            "type": "object",
+            "properties": {
+              "summary": { "type": "string" },
+              "recurring_entities": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": { "type": "string" },
+                    "type": { "type": "string" },
+                    "occurrence_count": { "type": "number" },
+                    "sources": {
+                      "type": "array",
+                      "items": { "type": "string" }
+                    }
+                  },
+                  "required": ["name", "type", "occurrence_count", "sources"],
+                  "additionalProperties": false
+                }
+              },
+              "cross_source_connections": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "entity": { "type": "string" },
+                    "sources": {
+                      "type": "array",
+                      "items": { "type": "string" }
+                    },
+                    "significance": { "type": "string" }
+                  },
+                  "required": ["entity", "sources", "significance"],
+                  "additionalProperties": false
+                }
+              },
+              "suggested_followups": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "confidence_level": { "type": "number" },
+              "significant_patterns": {
+                "type": "array",
+                "items": { "type": "string" }
+              }
+            },
+            "required": ["summary", "recurring_entities", "cross_source_connections", "suggested_followups", "confidence_level", "significant_patterns"],
+            "additionalProperties": false
+          },
+          "import_results": {
+            "type": "object",
+            "properties": {
+              "imported_evidence_count": { "type": "number" },
+              "imported_entity_count": { "type": "number" },
+              "target_case_id": { "type": "string" },
+              "import_details": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "result_id": { "type": "string" },
+                    "evidence_id": { "type": "string" },
+                    "status": { "type": "string" }
+                  },
+                  "required": ["result_id", "evidence_id", "status"],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": ["imported_evidence_count", "imported_entity_count", "target_case_id", "import_details"],
+            "additionalProperties": false
+          },
+          "total_results": { "type": "number", "description": "Total number of results found" },
+          "message": { "type": "string", "description": "Human-readable response message" },
+          "audit_entry": { "type": "string", "description": "Audit log entry for this action" }
+        },
+        "required": ["action", "session_id", "search_query", "sources_queried", "results", "clusters", "ai_insights", "import_results", "total_results", "message", "audit_entry"],
+        "additionalProperties": false
+      }
+    }
+  }
+}

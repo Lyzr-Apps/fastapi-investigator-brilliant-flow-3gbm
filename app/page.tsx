@@ -27,12 +27,16 @@ import {
   HiOutlineClipboardList, HiOutlineEye, HiOutlineRefresh,
   HiOutlineTrendingUp, HiOutlineTrendingDown, HiOutlineCalendar,
   HiOutlineExclamation, HiOutlineCheckCircle, HiOutlineClock,
-  HiOutlineArchive, HiOutlineTrash, HiOutlinePencil, HiOutlineDuplicate
+  HiOutlineArchive, HiOutlineTrash, HiOutlinePencil, HiOutlineDuplicate,
+  HiOutlineGlobe, HiOutlineLightBulb, HiOutlineLink, HiOutlineTag,
+  HiOutlineChevronUp
 } from 'react-icons/hi'
 import {
   FiUser, FiUsers, FiPhone, FiTruck, FiMapPin, FiCreditCard,
   FiFile, FiHash, FiAlertTriangle, FiActivity, FiDatabase,
-  FiShield, FiLock, FiUnlock, FiCopy, FiDownload, FiChevronLeft
+  FiShield, FiLock, FiUnlock, FiCopy, FiDownload, FiChevronLeft,
+  FiTarget, FiLayers, FiZap, FiBookOpen, FiGrid, FiExternalLink,
+  FiCheckSquare, FiSquare, FiArrowRight
 } from 'react-icons/fi'
 
 // ---- CONSTANTS ----
@@ -41,6 +45,7 @@ const AGENT_IDS = {
   entityIntelligence: '69985b0f9cb8e41088ffb138',
   evidenceProcessor: '69985b0fafc03b530a0273e7',
   auditCompliance: '69985b0fd956b79390da1615',
+  evidenceDiscovery: '6999bda5d6e885c792a4d549',
 }
 
 const AGENTS_INFO = [
@@ -48,6 +53,7 @@ const AGENTS_INFO = [
   { id: AGENT_IDS.entityIntelligence, name: 'Entity Intelligence Agent', purpose: 'Add and manage entities linked to cases' },
   { id: AGENT_IDS.evidenceProcessor, name: 'Evidence Processor Agent', purpose: 'Process and catalog evidence files' },
   { id: AGENT_IDS.auditCompliance, name: 'Audit & Compliance Agent', purpose: 'Query audit logs and compliance questions' },
+  { id: AGENT_IDS.evidenceDiscovery, name: 'Evidence Discovery Agent', purpose: 'Search public data sources, extract entities, rank relevance, and generate AI insights' },
 ]
 
 // ---- TYPES ----
@@ -105,7 +111,66 @@ interface AnomalyItem {
   timestamp: string
 }
 
-type ViewType = 'dashboard' | 'cases' | 'case-detail' | 'audit' | 'settings'
+interface DiscoveryExtractedEntity {
+  name: string
+  type: string
+}
+
+interface DiscoveryResult {
+  result_id: string
+  source_name: string
+  title: string
+  snippet: string
+  date: string
+  url: string
+  extracted_entities: DiscoveryExtractedEntity[]
+  relevance_score: number
+  cluster_id: string
+  metadata: string
+  selected?: boolean
+}
+
+interface DiscoveryCluster {
+  cluster_id: string
+  label: string
+  result_count: number
+  common_entities: string[]
+}
+
+interface RecurringEntity {
+  name: string
+  type: string
+  occurrence_count: number
+  sources: string[]
+}
+
+interface CrossSourceConnection {
+  entity: string
+  sources: string[]
+  significance: string
+}
+
+interface DiscoveryAIInsights {
+  summary: string
+  recurring_entities: RecurringEntity[]
+  cross_source_connections: CrossSourceConnection[]
+  suggested_followups: string[]
+  confidence_level: number
+  significant_patterns: string[]
+}
+
+interface DiscoverySession {
+  session_id: string
+  search_query: string
+  sources_queried: string[]
+  results: DiscoveryResult[]
+  clusters: DiscoveryCluster[]
+  ai_insights: DiscoveryAIInsights | null
+  total_results: number
+  created_at: string
+}
+
+type ViewType = 'dashboard' | 'cases' | 'case-detail' | 'audit' | 'settings' | 'discovery'
 
 // ---- GLASS CARD CLASS ----
 const glassCard = "bg-card/85 backdrop-blur-[8px] border border-[rgba(255,255,255,0.08)] rounded-[0.625rem] shadow-md"
@@ -328,6 +393,7 @@ function Sidebar({
   const navItems = [
     { view: 'dashboard' as ViewType, label: 'Dashboard', icon: HiOutlineHome },
     { view: 'cases' as ViewType, label: 'Cases', icon: HiOutlineFolder },
+    { view: 'discovery' as ViewType, label: 'Discovery', icon: HiOutlineGlobe },
     { view: 'audit' as ViewType, label: 'Audit Logs', icon: HiOutlineShieldCheck },
     { view: 'settings' as ViewType, label: 'Settings', icon: HiOutlineCog },
   ]
@@ -343,7 +409,7 @@ function Sidebar({
 
       <nav className="flex-1 py-4 space-y-1 px-2">
         {navItems.map((item) => {
-          const isActive = currentView === item.view || (item.view === 'cases' && currentView === 'case-detail')
+          const isActive = currentView === item.view || (item.view === 'cases' && currentView === 'case-detail') || (item.view === 'discovery' && currentView === 'discovery')
           return (
             <button
               key={item.view}
@@ -436,11 +502,14 @@ function DashboardView({
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <StatCard title="Open Cases" value={openCases} icon={<HiOutlineFolder className="h-5 w-5 text-accent" />} trend="+2 this week" trendUp />
         <StatCard title="Total Entities" value={totalEntities} icon={<FiUser className="h-5 w-5 text-accent" />} trend="+8 this month" trendUp />
         <StatCard title="Evidence Items" value={totalEvidence} icon={<HiOutlineDocumentText className="h-5 w-5 text-accent" />} trend="+15 files" trendUp />
         <StatCard title="Audit Events" value={auditEntries.length} icon={<HiOutlineShieldCheck className="h-5 w-5 text-accent" />} trend="All clear" trendUp />
+        <button onClick={() => onNavigate('discovery')} className="text-left">
+          <StatCard title="Discovery" value="Search" icon={<HiOutlineGlobe className="h-5 w-5 text-accent" />} trend="Public data" trendUp />
+        </button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
@@ -1302,6 +1371,783 @@ function AuditLogView({
   )
 }
 
+// ---- DISCOVERY SOURCE HELPERS ----
+function getSourceIcon(source: string) {
+  const s = (source || '').toLowerCase()
+  if (s.includes('court')) return <FiBookOpen className="h-4 w-4" />
+  if (s.includes('business') || s.includes('registry')) return <FiUsers className="h-4 w-4" />
+  if (s.includes('property')) return <FiMapPin className="h-4 w-4" />
+  if (s.includes('news')) return <HiOutlineDocumentText className="h-4 w-4" />
+  return <FiDatabase className="h-4 w-4" />
+}
+
+function getSourceColor(source: string): string {
+  const s = (source || '').toLowerCase()
+  if (s.includes('court')) return 'bg-purple-500/20 text-purple-400 border-purple-500/30'
+  if (s.includes('business') || s.includes('registry')) return 'bg-blue-500/20 text-blue-400 border-blue-500/30'
+  if (s.includes('property')) return 'bg-amber-500/20 text-amber-400 border-amber-500/30'
+  if (s.includes('news')) return 'bg-cyan-500/20 text-cyan-400 border-cyan-500/30'
+  return 'bg-secondary text-secondary-foreground border-border'
+}
+
+function getEntityTypeBadgeColor(type: string): string {
+  const t = (type || '').toUpperCase()
+  if (t === 'PERSON') return 'bg-blue-500/15 text-blue-400 border-blue-500/30'
+  if (t === 'ORG') return 'bg-purple-500/15 text-purple-400 border-purple-500/30'
+  if (t === 'GPE') return 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+  if (t === 'DATE') return 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+  if (t === 'MONEY') return 'bg-green-500/15 text-green-400 border-green-500/30'
+  return 'bg-secondary text-muted-foreground border-border'
+}
+
+function getRelevanceBarColor(score: number): string {
+  if (score >= 80) return 'bg-accent'
+  if (score >= 60) return 'bg-emerald-500'
+  if (score >= 40) return 'bg-yellow-500'
+  return 'bg-red-500'
+}
+
+// ---- EVIDENCE DISCOVERY WORKSPACE VIEW ----
+function DiscoveryWorkspaceView({
+  cases,
+  activeAgentId,
+  setActiveAgentId,
+  addAuditEntry,
+  onUpdateCase,
+}: {
+  cases: CaseItem[]
+  activeAgentId: string | null
+  setActiveAgentId: (id: string | null) => void
+  addAuditEntry: (action: string, objectType: string, objectId: string, details: string) => void
+  onUpdateCase: (updated: CaseItem) => void
+}) {
+  // Search state
+  const [searchQuery, setSearchQuery] = useState('')
+  const [searchLoading, setSearchLoading] = useState(false)
+  const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
+
+  // Filter state
+  const [sourceFilter, setSourceFilter] = useState('all')
+  const [entityTypeFilter, setEntityTypeFilter] = useState('all')
+  const [dateRange, setDateRange] = useState('')
+  const [showFilters, setShowFilters] = useState(false)
+
+  // Session & results state
+  const [sessions, setSessions] = useState<DiscoverySession[]>([])
+  const [activeSession, setActiveSession] = useState<DiscoverySession | null>(null)
+  const [selectedResults, setSelectedResults] = useState<Set<string>>(new Set())
+
+  // Import state
+  const [showImportDialog, setShowImportDialog] = useState(false)
+  const [importCaseId, setImportCaseId] = useState('')
+  const [importLoading, setImportLoading] = useState(false)
+
+  // View state
+  const [activeDiscoveryTab, setActiveDiscoveryTab] = useState('results')
+  const [expandedClusters, setExpandedClusters] = useState<Set<string>>(new Set())
+
+  // Perform discovery search
+  const handleDiscoverySearch = useCallback(async () => {
+    if (!searchQuery.trim()) return
+    setSearchLoading(true)
+    setActiveAgentId(AGENT_IDS.evidenceDiscovery)
+    setStatusMessage(null)
+    setSelectedResults(new Set())
+
+    const filters: Record<string, string> = {}
+    if (sourceFilter !== 'all') filters.source_type = sourceFilter
+    if (entityTypeFilter !== 'all') filters.entity_type = entityTypeFilter
+    if (dateRange) filters.date_range = dateRange
+
+    const prompt = `Search for: "${searchQuery}". ${Object.keys(filters).length > 0 ? `Apply filters: ${JSON.stringify(filters)}.` : ''} Query all available public data sources (court records, business registry, property records, news archives). Extract entities (PERSON, ORG, GPE, DATE, MONEY), calculate relevance scores, group into clusters, and generate AI insights with summary, recurring entities, cross-source connections, suggested follow-ups, and confidence level.`
+
+    const result = await callAIAgent(prompt, AGENT_IDS.evidenceDiscovery)
+    setActiveAgentId(null)
+
+    if (result.success) {
+      const data = result?.response?.result
+      const newSession: DiscoverySession = {
+        session_id: data?.session_id || `DSC-${generateId()}`,
+        search_query: data?.search_query || searchQuery,
+        sources_queried: Array.isArray(data?.sources_queried) ? data.sources_queried : ['Court Records', 'Business Registry', 'Property Records', 'News Archives'],
+        results: Array.isArray(data?.results) ? data.results.map((r: DiscoveryResult) => ({ ...r, selected: false })) : [],
+        clusters: Array.isArray(data?.clusters) ? data.clusters : [],
+        ai_insights: data?.ai_insights ? {
+          summary: data.ai_insights.summary || '',
+          recurring_entities: Array.isArray(data.ai_insights.recurring_entities) ? data.ai_insights.recurring_entities : [],
+          cross_source_connections: Array.isArray(data.ai_insights.cross_source_connections) ? data.ai_insights.cross_source_connections : [],
+          suggested_followups: Array.isArray(data.ai_insights.suggested_followups) ? data.ai_insights.suggested_followups : [],
+          confidence_level: data.ai_insights.confidence_level ?? 0,
+          significant_patterns: Array.isArray(data.ai_insights.significant_patterns) ? data.ai_insights.significant_patterns : [],
+        } : null,
+        total_results: data?.total_results ?? (Array.isArray(data?.results) ? data.results.length : 0),
+        created_at: new Date().toISOString(),
+      }
+
+      setSessions(prev => [newSession, ...prev])
+      setActiveSession(newSession)
+      setActiveDiscoveryTab('results')
+      addAuditEntry('DISCOVERY_SEARCH', 'discovery_session', newSession.session_id, `Discovery search: "${searchQuery}" - ${newSession.total_results} results found`)
+      setStatusMessage({ type: 'success', text: `Found ${newSession.total_results} results across ${newSession.sources_queried.length} sources` })
+    } else {
+      setStatusMessage({ type: 'error', text: result?.error || 'Discovery search failed' })
+    }
+    setSearchLoading(false)
+    setTimeout(() => setStatusMessage(null), 5000)
+  }, [searchQuery, sourceFilter, entityTypeFilter, dateRange, setActiveAgentId, addAuditEntry])
+
+  // Toggle result selection
+  const toggleResultSelection = useCallback((resultId: string) => {
+    setSelectedResults(prev => {
+      const newSet = new Set(prev)
+      if (newSet.has(resultId)) newSet.delete(resultId)
+      else newSet.add(resultId)
+      return newSet
+    })
+  }, [])
+
+  // Select all / deselect all
+  const toggleAllResults = useCallback(() => {
+    if (!activeSession) return
+    const allIds = activeSession.results.map(r => r.result_id)
+    if (selectedResults.size === allIds.length) {
+      setSelectedResults(new Set())
+    } else {
+      setSelectedResults(new Set(allIds))
+    }
+  }, [activeSession, selectedResults])
+
+  // Import selected results to a case
+  const handleImportToCase = useCallback(async () => {
+    if (selectedResults.size === 0 || !importCaseId || !activeSession) return
+    setImportLoading(true)
+    setActiveAgentId(AGENT_IDS.evidenceDiscovery)
+    setStatusMessage(null)
+
+    const selectedItems = activeSession.results.filter(r => selectedResults.has(r.result_id))
+    const prompt = `Import the following ${selectedItems.length} discovery results into case ${importCaseId}. Results: ${JSON.stringify(selectedItems.map(r => ({ result_id: r.result_id, title: r.title, source: r.source_name, relevance: r.relevance_score })))}. Convert them into evidence records and entity records with full provenance tracking. Preserve source attribution.`
+
+    const result = await callAIAgent(prompt, AGENT_IDS.evidenceDiscovery)
+    setActiveAgentId(null)
+
+    if (result.success) {
+      const data = result?.response?.result
+      const importData = data?.import_results
+      const importedEvCount = importData?.imported_evidence_count ?? selectedItems.length
+      const importedEntCount = importData?.imported_entity_count ?? 0
+
+      // Update the target case with new evidence
+      const targetCase = cases.find(c => c.case_id === importCaseId)
+      if (targetCase) {
+        const newEvidenceItems: EvidenceItem[] = selectedItems.map(item => ({
+          evidence_id: `EVD-${generateId()}`,
+          file_name: item.title,
+          file_hash: generateId() + generateId() + generateId() + generateId(),
+          file_size: 0,
+          case_id: importCaseId,
+          source: `discovery:${item.source_name}`,
+          reliability_score: Math.min(item.relevance_score, 100),
+          created_at: new Date().toISOString(),
+          metadata: JSON.stringify({ discovery_session: activeSession.session_id, original_url: item.url, source: item.source_name, snippet: item.snippet }),
+        }))
+
+        const updatedCase: CaseItem = {
+          ...targetCase,
+          evidence: [...(targetCase.evidence || []), ...newEvidenceItems],
+          evidence_count: (targetCase.evidence_count ?? 0) + newEvidenceItems.length,
+          updated_at: new Date().toISOString(),
+        }
+        onUpdateCase(updatedCase)
+      }
+
+      addAuditEntry('DISCOVERY_IMPORT', 'evidence', importCaseId, `Imported ${importedEvCount} evidence items and ${importedEntCount} entities from discovery session ${activeSession.session_id}`)
+      setShowImportDialog(false)
+      setSelectedResults(new Set())
+      setImportCaseId('')
+      setStatusMessage({ type: 'success', text: `Successfully imported ${importedEvCount} evidence items into case ${importCaseId}` })
+    } else {
+      setStatusMessage({ type: 'error', text: result?.error || 'Import failed' })
+    }
+    setImportLoading(false)
+    setTimeout(() => setStatusMessage(null), 5000)
+  }, [selectedResults, importCaseId, activeSession, cases, setActiveAgentId, addAuditEntry, onUpdateCase])
+
+  // Toggle cluster expansion
+  const toggleCluster = useCallback((clusterId: string) => {
+    setExpandedClusters(prev => {
+      const newSet = new Set(prev)
+      if (newSet.has(clusterId)) newSet.delete(clusterId)
+      else newSet.add(clusterId)
+      return newSet
+    })
+  }, [])
+
+  // Use a suggested follow-up as new search
+  const useFollowUp = useCallback((query: string) => {
+    setSearchQuery(query)
+  }, [])
+
+  // Filtered results based on source and entity type
+  const filteredResults = useMemo(() => {
+    if (!activeSession) return []
+    return activeSession.results.filter(r => {
+      const matchesSource = sourceFilter === 'all' || r.source_name?.toLowerCase().includes(sourceFilter.toLowerCase())
+      return matchesSource
+    }).sort((a, b) => (b.relevance_score ?? 0) - (a.relevance_score ?? 0))
+  }, [activeSession, sourceFilter])
+
+  const uniqueSources = useMemo(() => {
+    if (!activeSession) return []
+    const set = new Set(activeSession.results.map(r => r.source_name).filter(Boolean))
+    return Array.from(set)
+  }, [activeSession])
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight flex items-center gap-2">
+            <HiOutlineGlobe className="h-6 w-6 text-accent" />
+            Evidence Discovery Workspace
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">Search lawful public data sources, analyze with AI, and import findings into cases</p>
+        </div>
+        {selectedResults.size > 0 && (
+          <Button onClick={() => setShowImportDialog(true)} className="bg-accent text-accent-foreground hover:bg-accent/90 rounded-[0.625rem]">
+            <FiArrowRight className="h-4 w-4 mr-2" />
+            Import {selectedResults.size} to Case
+          </Button>
+        )}
+      </div>
+
+      {/* Status Message */}
+      {statusMessage && (
+        <div className={cn("px-4 py-3 rounded-[0.625rem] text-sm flex items-center gap-2", statusMessage.type === 'success' ? 'bg-accent/15 text-accent border border-accent/30' : 'bg-red-500/15 text-red-400 border border-red-500/30')}>
+          {statusMessage.type === 'success' ? <HiOutlineCheckCircle className="h-4 w-4" /> : <HiOutlineExclamation className="h-4 w-4" />}
+          {statusMessage.text}
+        </div>
+      )}
+
+      {/* Search Section */}
+      <Card className={cn(glassCard, "p-0")}>
+        <CardContent className="p-5">
+          <div className="flex gap-3">
+            <div className="relative flex-1">
+              <HiOutlineSearch className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search public records, court filings, business registries, property records, news..."
+                className="pl-9 bg-secondary/50 border-border/50 rounded-[0.625rem]"
+                onKeyDown={(e) => { if (e.key === 'Enter' && !searchLoading) handleDiscoverySearch() }}
+              />
+            </div>
+            <Button
+              variant="outline"
+              onClick={() => setShowFilters(prev => !prev)}
+              className={cn("rounded-[0.625rem] border-border/50", showFilters && "bg-accent/10 border-accent/30 text-accent")}
+            >
+              <HiOutlineFilter className="h-4 w-4 mr-2" />
+              Filters
+              {showFilters ? <HiOutlineChevronUp className="h-3 w-3 ml-1" /> : <HiOutlineChevronDown className="h-3 w-3 ml-1" />}
+            </Button>
+            <Button
+              onClick={handleDiscoverySearch}
+              disabled={searchLoading || !searchQuery.trim()}
+              className="bg-accent text-accent-foreground hover:bg-accent/90 rounded-[0.625rem] min-w-[140px]"
+            >
+              {searchLoading ? <><Spinner className="mr-2" /> Searching...</> : <><FiTarget className="h-4 w-4 mr-2" /> Discovery Search</>}
+            </Button>
+          </div>
+
+          {/* Filter Panel */}
+          {showFilters && (
+            <div className="flex flex-wrap items-center gap-3 mt-4 pt-4 border-t border-border/30">
+              <div>
+                <Label className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1 block">Source Type</Label>
+                <Select value={sourceFilter} onValueChange={setSourceFilter}>
+                  <SelectTrigger className="w-[160px] bg-secondary/50 border-border/50 rounded-[0.625rem] h-8 text-xs">
+                    <SelectValue placeholder="All Sources" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Sources</SelectItem>
+                    <SelectItem value="court">Court Records</SelectItem>
+                    <SelectItem value="business">Business Registry</SelectItem>
+                    <SelectItem value="property">Property Records</SelectItem>
+                    <SelectItem value="news">News Archives</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1 block">Entity Type</Label>
+                <Select value={entityTypeFilter} onValueChange={setEntityTypeFilter}>
+                  <SelectTrigger className="w-[140px] bg-secondary/50 border-border/50 rounded-[0.625rem] h-8 text-xs">
+                    <SelectValue placeholder="All Entities" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Types</SelectItem>
+                    <SelectItem value="PERSON">Person</SelectItem>
+                    <SelectItem value="ORG">Organization</SelectItem>
+                    <SelectItem value="GPE">Location</SelectItem>
+                    <SelectItem value="DATE">Date</SelectItem>
+                    <SelectItem value="MONEY">Money</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1 block">Date Range</Label>
+                <Input
+                  value={dateRange}
+                  onChange={(e) => setDateRange(e.target.value)}
+                  placeholder="e.g. 2024-01-01 to 2024-12-31"
+                  className="w-[220px] bg-secondary/50 border-border/50 rounded-[0.625rem] h-8 text-xs"
+                />
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Session History Bar */}
+      {sessions.length > 0 && (
+        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          <span className="text-[10px] text-muted-foreground uppercase tracking-wider flex-shrink-0">Sessions:</span>
+          {sessions.map((s) => (
+            <button
+              key={s.session_id}
+              onClick={() => { setActiveSession(s); setSelectedResults(new Set()); setActiveDiscoveryTab('results') }}
+              className={cn("flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium transition-all flex-shrink-0 border", activeSession?.session_id === s.session_id ? "bg-accent/15 text-accent border-accent/30" : "bg-secondary/50 text-muted-foreground border-border/30 hover:bg-secondary")}
+            >
+              <HiOutlineSearch className="h-3 w-3" />
+              <span className="max-w-[120px] truncate">{s.search_query}</span>
+              <Badge variant="outline" className="text-[9px] px-1 py-0 h-4">{s.total_results}</Badge>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Results Area */}
+      {activeSession ? (
+        <div className="space-y-4">
+          {/* Session Header */}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <h2 className="text-base font-semibold tracking-tight">
+                Results for &quot;{activeSession.search_query}&quot;
+              </h2>
+              <Badge variant="outline" className="text-xs font-mono">{activeSession.total_results} found</Badge>
+            </div>
+            <div className="flex items-center gap-2">
+              {filteredResults.length > 0 && (
+                <Button variant="outline" size="sm" onClick={toggleAllResults} className="rounded-[0.625rem] text-xs border-border/50">
+                  {selectedResults.size === filteredResults.length ? <><FiCheckSquare className="h-3.5 w-3.5 mr-1.5" /> Deselect All</> : <><FiSquare className="h-3.5 w-3.5 mr-1.5" /> Select All</>}
+                </Button>
+              )}
+              <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                {Array.isArray(activeSession.sources_queried) && activeSession.sources_queried.map((src) => (
+                  <Badge key={src} variant="outline" className={cn("text-[9px] px-1.5 py-0", getSourceColor(src))}>{src}</Badge>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Tabs: Results | Clusters | AI Insights */}
+          <Tabs value={activeDiscoveryTab} onValueChange={setActiveDiscoveryTab}>
+            <TabsList className="bg-secondary/50 rounded-[0.625rem]">
+              <TabsTrigger value="results" className="rounded-md text-sm">
+                <FiGrid className="h-3.5 w-3.5 mr-1.5" /> Results ({filteredResults.length})
+              </TabsTrigger>
+              <TabsTrigger value="clusters" className="rounded-md text-sm">
+                <FiLayers className="h-3.5 w-3.5 mr-1.5" /> Clusters ({Array.isArray(activeSession.clusters) ? activeSession.clusters.length : 0})
+              </TabsTrigger>
+              <TabsTrigger value="insights" className="rounded-md text-sm">
+                <FiZap className="h-3.5 w-3.5 mr-1.5" /> AI Insights
+              </TabsTrigger>
+            </TabsList>
+
+            {/* Results Tab */}
+            <TabsContent value="results" className="mt-4 space-y-3">
+              {filteredResults.length === 0 ? (
+                <Card className={cn(glassCard, "p-0")}>
+                  <div className="text-center py-16">
+                    <HiOutlineGlobe className="h-12 w-12 mx-auto text-muted-foreground/30 mb-3" />
+                    <p className="text-sm text-muted-foreground">No results match the current filters.</p>
+                  </div>
+                </Card>
+              ) : (
+                filteredResults.map((result) => (
+                  <Card key={result.result_id} className={cn(glassCard, "p-0 transition-all duration-200", selectedResults.has(result.result_id) && "ring-1 ring-accent/50 bg-accent/5")}>
+                    <CardContent className="p-4">
+                      <div className="flex items-start gap-3">
+                        {/* Selection checkbox */}
+                        <button onClick={() => toggleResultSelection(result.result_id)} className="mt-1 flex-shrink-0">
+                          {selectedResults.has(result.result_id) ? (
+                            <FiCheckSquare className="h-4.5 w-4.5 text-accent" />
+                          ) : (
+                            <FiSquare className="h-4.5 w-4.5 text-muted-foreground/50 hover:text-muted-foreground" />
+                          )}
+                        </button>
+
+                        {/* Source icon */}
+                        <div className={cn("flex items-center justify-center w-9 h-9 rounded-[0.625rem] flex-shrink-0", getSourceColor(result.source_name))}>
+                          {getSourceIcon(result.source_name)}
+                        </div>
+
+                        {/* Content */}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="flex-1 min-w-0">
+                              <h3 className="text-sm font-medium leading-tight">{result.title}</h3>
+                              <div className="flex items-center gap-2 mt-1 flex-wrap">
+                                <Badge className={cn("text-[9px] px-1.5 py-0 border", getSourceColor(result.source_name))}>{result.source_name}</Badge>
+                                {result.date && <span className="text-[10px] text-muted-foreground font-mono">{result.date}</span>}
+                                {result.cluster_id && <Badge variant="outline" className="text-[9px] px-1.5 py-0">{result.cluster_id}</Badge>}
+                              </div>
+                            </div>
+
+                            {/* Relevance Score */}
+                            <div className="flex flex-col items-end flex-shrink-0">
+                              <div className="flex items-center gap-2">
+                                <div className="w-16 h-1.5 rounded-full bg-secondary overflow-hidden">
+                                  <div className={cn("h-full rounded-full", getRelevanceBarColor(result.relevance_score ?? 0))} style={{ width: `${Math.min(result.relevance_score ?? 0, 100)}%` }} />
+                                </div>
+                                <span className="text-xs font-mono font-semibold w-8 text-right">{result.relevance_score ?? 0}</span>
+                              </div>
+                              <span className="text-[9px] text-muted-foreground mt-0.5">relevance</span>
+                            </div>
+                          </div>
+
+                          {/* Snippet */}
+                          <p className="text-xs text-muted-foreground mt-2 leading-relaxed line-clamp-2">{result.snippet}</p>
+
+                          {/* Extracted Entities */}
+                          {Array.isArray(result.extracted_entities) && result.extracted_entities.length > 0 && (
+                            <div className="flex items-center gap-1.5 mt-2 flex-wrap">
+                              <HiOutlineTag className="h-3 w-3 text-muted-foreground/50 flex-shrink-0" />
+                              {result.extracted_entities.slice(0, 6).map((ent, idx) => (
+                                <Badge key={idx} variant="outline" className={cn("text-[9px] px-1.5 py-0", getEntityTypeBadgeColor(ent.type))}>
+                                  {ent.name} <span className="opacity-60 ml-0.5">{ent.type}</span>
+                                </Badge>
+                              ))}
+                              {result.extracted_entities.length > 6 && (
+                                <span className="text-[9px] text-muted-foreground">+{result.extracted_entities.length - 6} more</span>
+                              )}
+                            </div>
+                          )}
+
+                          {/* URL */}
+                          {result.url && (
+                            <div className="flex items-center gap-1 mt-1.5">
+                              <FiExternalLink className="h-2.5 w-2.5 text-muted-foreground/40" />
+                              <span className="text-[10px] text-muted-foreground/60 font-mono truncate">{result.url}</span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))
+              )}
+            </TabsContent>
+
+            {/* Clusters Tab */}
+            <TabsContent value="clusters" className="mt-4 space-y-3">
+              {!Array.isArray(activeSession.clusters) || activeSession.clusters.length === 0 ? (
+                <Card className={cn(glassCard, "p-0")}>
+                  <div className="text-center py-12">
+                    <FiLayers className="h-10 w-10 mx-auto text-muted-foreground/30 mb-3" />
+                    <p className="text-sm text-muted-foreground">No clusters generated for this search.</p>
+                  </div>
+                </Card>
+              ) : (
+                activeSession.clusters.map((cluster) => {
+                  const isExpanded = expandedClusters.has(cluster.cluster_id)
+                  const clusterResults = activeSession.results.filter(r => r.cluster_id === cluster.cluster_id)
+                  return (
+                    <Card key={cluster.cluster_id} className={cn(glassCard, "p-0")}>
+                      <button onClick={() => toggleCluster(cluster.cluster_id)} className="w-full text-left">
+                        <CardContent className="p-4">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                              <div className="flex items-center justify-center w-8 h-8 rounded-[0.625rem] bg-accent/10">
+                                <FiLayers className="h-4 w-4 text-accent" />
+                              </div>
+                              <div>
+                                <h3 className="text-sm font-medium">{cluster.label}</h3>
+                                <div className="flex items-center gap-2 mt-0.5">
+                                  <Badge variant="outline" className="text-[9px] px-1.5 py-0 font-mono">{cluster.cluster_id}</Badge>
+                                  <span className="text-[10px] text-muted-foreground">{cluster.result_count} results</span>
+                                </div>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-3">
+                              {Array.isArray(cluster.common_entities) && cluster.common_entities.slice(0, 3).map((ent, i) => (
+                                <Badge key={i} variant="outline" className="text-[9px] px-1.5 py-0">{ent}</Badge>
+                              ))}
+                              {isExpanded ? <HiOutlineChevronUp className="h-4 w-4 text-muted-foreground" /> : <HiOutlineChevronDown className="h-4 w-4 text-muted-foreground" />}
+                            </div>
+                          </div>
+                        </CardContent>
+                      </button>
+                      {isExpanded && clusterResults.length > 0 && (
+                        <div className="px-4 pb-4 pt-0 border-t border-border/30 mt-0">
+                          <div className="space-y-2 mt-3">
+                            {clusterResults.map((r) => (
+                              <div key={r.result_id} className="flex items-center justify-between p-2.5 rounded-md bg-secondary/20 border border-border/20">
+                                <div className="flex items-center gap-3 flex-1 min-w-0">
+                                  <button onClick={() => toggleResultSelection(r.result_id)} className="flex-shrink-0">
+                                    {selectedResults.has(r.result_id) ? <FiCheckSquare className="h-3.5 w-3.5 text-accent" /> : <FiSquare className="h-3.5 w-3.5 text-muted-foreground/40" />}
+                                  </button>
+                                  <Badge className={cn("text-[8px] px-1 py-0 border flex-shrink-0", getSourceColor(r.source_name))}>{r.source_name}</Badge>
+                                  <span className="text-xs truncate">{r.title}</span>
+                                </div>
+                                <div className="flex items-center gap-2 flex-shrink-0 ml-2">
+                                  <div className="w-10 h-1 rounded-full bg-secondary overflow-hidden">
+                                    <div className={cn("h-full rounded-full", getRelevanceBarColor(r.relevance_score ?? 0))} style={{ width: `${Math.min(r.relevance_score ?? 0, 100)}%` }} />
+                                  </div>
+                                  <span className="text-[10px] font-mono text-muted-foreground w-6 text-right">{r.relevance_score ?? 0}</span>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </Card>
+                  )
+                })
+              )}
+            </TabsContent>
+
+            {/* AI Insights Tab */}
+            <TabsContent value="insights" className="mt-4 space-y-4">
+              {!activeSession.ai_insights ? (
+                <Card className={cn(glassCard, "p-0")}>
+                  <div className="text-center py-12">
+                    <FiZap className="h-10 w-10 mx-auto text-muted-foreground/30 mb-3" />
+                    <p className="text-sm text-muted-foreground">No AI insights available for this session.</p>
+                  </div>
+                </Card>
+              ) : (
+                <>
+                  {/* Confidence Meter */}
+                  <Card className={cn(glassCard, "p-0")}>
+                    <CardContent className="p-5">
+                      <div className="flex items-center justify-between mb-3">
+                        <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Confidence Level</p>
+                        <span className="text-lg font-bold text-accent">{Math.round((activeSession.ai_insights.confidence_level ?? 0) * 100)}%</span>
+                      </div>
+                      <Progress value={(activeSession.ai_insights.confidence_level ?? 0) * 100} className="h-2 bg-secondary" />
+                    </CardContent>
+                  </Card>
+
+                  {/* Summary */}
+                  <Card className={cn(glassCard, "p-0")}>
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                        <HiOutlineLightBulb className="h-4 w-4 text-accent" /> AI Summary
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-sm leading-relaxed text-foreground/90">{renderMarkdown(activeSession.ai_insights.summary || 'No summary generated.')}</div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Recurring Entities */}
+                  {Array.isArray(activeSession.ai_insights.recurring_entities) && activeSession.ai_insights.recurring_entities.length > 0 && (
+                    <Card className={cn(glassCard, "p-0")}>
+                      <CardHeader className="pb-3">
+                        <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                          <HiOutlineRefresh className="h-4 w-4 text-accent" /> Recurring Entities
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                          {activeSession.ai_insights.recurring_entities.map((ent, idx) => (
+                            <div key={idx} className="flex items-center justify-between p-3 rounded-[0.625rem] bg-secondary/20 border border-border/20">
+                              <div className="flex items-center gap-2">
+                                <Badge variant="outline" className={cn("text-[9px] px-1.5 py-0", getEntityTypeBadgeColor(ent.type))}>{ent.type}</Badge>
+                                <span className="text-sm font-medium">{ent.name}</span>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <Badge variant="outline" className="text-[9px] px-1.5 py-0 font-mono">{ent.occurrence_count}x</Badge>
+                                {Array.isArray(ent.sources) && ent.sources.slice(0, 2).map((src, si) => (
+                                  <Badge key={si} className={cn("text-[8px] px-1 py-0 border", getSourceColor(src))}>{src}</Badge>
+                                ))}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  {/* Cross-Source Connections */}
+                  {Array.isArray(activeSession.ai_insights.cross_source_connections) && activeSession.ai_insights.cross_source_connections.length > 0 && (
+                    <Card className={cn(glassCard, "p-0")}>
+                      <CardHeader className="pb-3">
+                        <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                          <HiOutlineLink className="h-4 w-4 text-accent" /> Cross-Source Connections
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent className="space-y-2">
+                        {activeSession.ai_insights.cross_source_connections.map((conn, idx) => (
+                          <div key={idx} className="p-3 rounded-[0.625rem] bg-secondary/20 border border-border/20">
+                            <div className="flex items-center gap-2 mb-1.5">
+                              <span className="text-sm font-medium">{conn.entity}</span>
+                              <FiArrowRight className="h-3 w-3 text-muted-foreground" />
+                              {Array.isArray(conn.sources) && conn.sources.map((src, si) => (
+                                <Badge key={si} className={cn("text-[8px] px-1 py-0 border", getSourceColor(src))}>{src}</Badge>
+                              ))}
+                            </div>
+                            <p className="text-xs text-muted-foreground">{conn.significance}</p>
+                          </div>
+                        ))}
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  {/* Significant Patterns */}
+                  {Array.isArray(activeSession.ai_insights.significant_patterns) && activeSession.ai_insights.significant_patterns.length > 0 && (
+                    <Card className={cn(glassCard, "p-0")}>
+                      <CardHeader className="pb-3">
+                        <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                          <FiAlertTriangle className="h-4 w-4 text-amber-400" /> Significant Patterns
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-2">
+                          {activeSession.ai_insights.significant_patterns.map((pattern, idx) => (
+                            <div key={idx} className="flex items-start gap-2 p-2.5 rounded-md bg-amber-500/5 border border-amber-500/20">
+                              <FiAlertTriangle className="h-3.5 w-3.5 text-amber-400 mt-0.5 flex-shrink-0" />
+                              <p className="text-xs text-foreground/80">{pattern}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  {/* Suggested Follow-ups */}
+                  {Array.isArray(activeSession.ai_insights.suggested_followups) && activeSession.ai_insights.suggested_followups.length > 0 && (
+                    <Card className={cn(glassCard, "p-0")}>
+                      <CardHeader className="pb-3">
+                        <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                          <HiOutlineSearch className="h-4 w-4 text-accent" /> Suggested Follow-up Searches
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-2">
+                          {activeSession.ai_insights.suggested_followups.map((followup, idx) => (
+                            <button
+                              key={idx}
+                              onClick={() => useFollowUp(followup)}
+                              className="w-full flex items-center gap-3 p-3 rounded-[0.625rem] bg-secondary/20 border border-border/20 hover:bg-accent/5 hover:border-accent/20 transition-all text-left group"
+                            >
+                              <HiOutlineSearch className="h-3.5 w-3.5 text-muted-foreground group-hover:text-accent flex-shrink-0" />
+                              <span className="text-xs text-foreground/80 group-hover:text-foreground">{followup}</span>
+                              <FiArrowRight className="h-3 w-3 text-muted-foreground/30 group-hover:text-accent ml-auto flex-shrink-0" />
+                            </button>
+                          ))}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
+                </>
+              )}
+            </TabsContent>
+          </Tabs>
+        </div>
+      ) : (
+        /* Empty State — No session yet */
+        <Card className={cn(glassCard, "p-0")}>
+          <div className="text-center py-20">
+            <div className="flex items-center justify-center w-16 h-16 rounded-full bg-accent/10 mx-auto mb-4">
+              <HiOutlineGlobe className="h-8 w-8 text-accent/60" />
+            </div>
+            <h3 className="text-base font-semibold mb-2">Start a Discovery Search</h3>
+            <p className="text-sm text-muted-foreground max-w-md mx-auto">Enter a search query above to search across court records, business registries, property records, and news archives. AI will analyze, rank, and cluster results automatically.</p>
+            <div className="flex items-center justify-center gap-3 mt-6">
+              <Badge variant="outline" className="text-[10px] px-2 py-1"><FiBookOpen className="h-3 w-3 mr-1 inline" /> Court Records</Badge>
+              <Badge variant="outline" className="text-[10px] px-2 py-1"><FiUsers className="h-3 w-3 mr-1 inline" /> Business Registry</Badge>
+              <Badge variant="outline" className="text-[10px] px-2 py-1"><FiMapPin className="h-3 w-3 mr-1 inline" /> Property Records</Badge>
+              <Badge variant="outline" className="text-[10px] px-2 py-1"><HiOutlineDocumentText className="h-3 w-3 mr-1 inline" /> News Archives</Badge>
+            </div>
+          </div>
+        </Card>
+      )}
+
+      {/* Import to Case Dialog */}
+      <Dialog open={showImportDialog} onOpenChange={setShowImportDialog}>
+        <DialogContent className="bg-card border-border rounded-[0.625rem] max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <FiArrowRight className="h-4 w-4 text-accent" /> Import Discovery Results to Case
+            </DialogTitle>
+            <DialogDescription>Import {selectedResults.size} selected results as evidence into an existing case</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <div>
+              <Label className="text-xs text-muted-foreground uppercase tracking-wider">Target Case</Label>
+              <Select value={importCaseId} onValueChange={setImportCaseId}>
+                <SelectTrigger className="mt-1.5 bg-secondary/50 border-border/50 rounded-[0.625rem]">
+                  <SelectValue placeholder="Select a case to import into..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {cases.length === 0 ? (
+                    <SelectItem value="none" disabled>No cases available -- create a case first</SelectItem>
+                  ) : (
+                    cases.map(c => (
+                      <SelectItem key={c.case_id} value={c.case_id}>
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-[10px] text-muted-foreground">{c.case_id}</span>
+                          <span>{c.title}</span>
+                        </div>
+                      </SelectItem>
+                    ))
+                  )}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="bg-secondary/20 rounded-[0.625rem] p-3 border border-border/20">
+              <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-2">Selected Results Preview</p>
+              <ScrollArea className="max-h-[150px]">
+                <div className="space-y-1.5">
+                  {activeSession?.results.filter(r => selectedResults.has(r.result_id)).map(r => (
+                    <div key={r.result_id} className="flex items-center justify-between text-xs">
+                      <div className="flex items-center gap-2 flex-1 min-w-0">
+                        <Badge className={cn("text-[8px] px-1 py-0 border flex-shrink-0", getSourceColor(r.source_name))}>{r.source_name}</Badge>
+                        <span className="truncate">{r.title}</span>
+                      </div>
+                      <span className="text-muted-foreground font-mono ml-2">{r.relevance_score}</span>
+                    </div>
+                  ))}
+                </div>
+              </ScrollArea>
+            </div>
+
+            <div className="flex items-center gap-2 text-xs text-muted-foreground bg-accent/5 rounded-[0.625rem] p-3 border border-accent/10">
+              <FiShield className="h-4 w-4 text-accent flex-shrink-0" />
+              <span>Source attribution and provenance metadata will be preserved for all imported results. A full audit trail will be logged.</span>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setShowImportDialog(false)}>Cancel</Button>
+            <Button
+              onClick={handleImportToCase}
+              disabled={importLoading || !importCaseId || selectedResults.size === 0}
+              className="bg-accent text-accent-foreground hover:bg-accent/90 rounded-[0.625rem]"
+            >
+              {importLoading ? <><Spinner className="mr-2" /> Importing...</> : <><FiArrowRight className="h-4 w-4 mr-2" /> Import {selectedResults.size} Results</>}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  )
+}
+
 // ---- SETTINGS VIEW ----
 function SettingsView() {
   return (
@@ -1343,7 +2189,7 @@ function SettingsView() {
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 gap-4 text-sm">
-            <div><span className="text-muted-foreground">Version:</span> <span className="ml-2 font-mono text-xs">1.0.0</span></div>
+            <div><span className="text-muted-foreground">Version:</span> <span className="ml-2 font-mono text-xs">1.1.0</span></div>
             <div><span className="text-muted-foreground">Environment:</span> <span className="ml-2 font-mono text-xs">Production</span></div>
             <div><span className="text-muted-foreground">Framework:</span> <span className="ml-2 font-mono text-xs">Next.js 14</span></div>
             <div><span className="text-muted-foreground">Agents:</span> <span className="ml-2 font-mono text-xs">{AGENTS_INFO.length} connected</span></div>
@@ -1521,6 +2367,9 @@ export default function Page() {
               )}
               {currentView === 'case-detail' && selectedCase && (
                 <CaseDetailView caseItem={selectedCase} onBack={() => handleNavigate('cases')} onUpdateCase={handleUpdateCase} activeAgentId={activeAgentId} setActiveAgentId={setActiveAgentId} />
+              )}
+              {currentView === 'discovery' && (
+                <DiscoveryWorkspaceView cases={cases} activeAgentId={activeAgentId} setActiveAgentId={setActiveAgentId} addAuditEntry={addAuditEntry} onUpdateCase={handleUpdateCase} />
               )}
               {currentView === 'audit' && (
                 <AuditLogView auditEntries={auditEntries} activeAgentId={activeAgentId} setActiveAgentId={setActiveAgentId} />

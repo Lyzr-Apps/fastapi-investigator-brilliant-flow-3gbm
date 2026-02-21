@@ -1,6 +1,6 @@
 {
   "name": "InvestiGate - Investigative Case Management Platform",
-  "description": "A multi-agent investigative case management platform with 4 independent agents handling case lifecycle, entity intelligence, evidence processing, and audit compliance.",
+  "description": "A multi-agent investigative case management platform with 5 independent agents handling case lifecycle, entity intelligence, evidence processing, audit compliance, and evidence discovery.",
   "pattern": "multiple_independent_agents",
   "nodes": [
     {
@@ -70,6 +70,21 @@
       "capabilities": ["text"]
     },
     {
+      "id": "evidence_discovery_agent",
+      "type": "Agent",
+      "label": "Evidence Discovery Agent",
+      "nodeCategory": "agent",
+      "agent_id": "6999bda5d6e885c792a4d549",
+      "agent_name": "Evidence Discovery Agent",
+      "description": "Manages evidence discovery workflows — accepts search queries with optional filters (source type, date range, entity type), simulates querying public data adapters (court records, business registries, property records, news), extracts named entities (PERSON, ORG, GPE, DATE, MONEY), calculates relevance scores based on exact name match, frequency, and context weight, clusters similar results, generates AI insight summaries with recurring entities, cross-source connections, suggested follow-ups, confidence levels, and supports importing selected discovery results into case evidence. All searches are user-initiated, logged, and auditable.",
+      "provider": "OpenAI",
+      "model": "gpt-4.1",
+      "temperature": 0.3,
+      "top_p": 1,
+      "agent_type": "json",
+      "capabilities": ["text"]
+    },
+    {
       "id": "output_node",
       "type": "Output",
       "label": "Response Output",
@@ -81,9 +96,11 @@
     { "source": "input_node", "target": "entity_intelligence_agent" },
     { "source": "input_node", "target": "evidence_processor_agent" },
     { "source": "input_node", "target": "audit_compliance_agent" },
+    { "source": "input_node", "target": "evidence_discovery_agent" },
     { "source": "case_management_agent", "target": "output_node" },
     { "source": "entity_intelligence_agent", "target": "output_node" },
     { "source": "evidence_processor_agent", "target": "output_node" },
-    { "source": "audit_compliance_agent", "target": "output_node" }
+    { "source": "audit_compliance_agent", "target": "output_node" },
+    { "source": "evidence_discovery_agent", "target": "output_node" }
   ]
 }

@@ -1,0 +1,21 @@
+InvestiGate - Investigative Case Management Platform
+Build completed successfully.
+
+Agents (5 total):
+- Case Management Agent: 69985b0fc32baa328efdb28f
+- Entity Intelligence Agent: 69985b0f9cb8e41088ffb138
+- Evidence Processor Agent: 69985b0fafc03b530a0273e7
+- Audit & Compliance Agent: 69985b0fd956b79390da1615
+- Evidence Discovery Agent: 6999bda5d6e885c792a4d549
+
+Files:
+- workflow.json (updated with 5 agents)
+- workflow_state.json (updated with 5 agents)
+- response_schemas/case_management.json
+- response_schemas/entity_intelligence.json
+- response_schemas/evidence_processor.json
+- response_schemas/audit_compliance.json
+- response_schemas/evidence_discovery.json (NEW)
+- app/globals.css (Dark Forest theme)
+- app/layout.tsx (InvestiGate metadata)
+- app/page.tsx (Complete SPA - 2434 lines, 6 views including Discovery Workspace)

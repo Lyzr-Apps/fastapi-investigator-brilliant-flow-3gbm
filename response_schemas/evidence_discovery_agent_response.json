@@ -1,0 +1,170 @@
+{
+  "agent_name": "Evidence Discovery Agent",
+  "agent_id": "6999bda5d6e885c792a4d549",
+  "description": "Manages evidence discovery workflows \u2014 accepts search queries with optional filters (source type, date range, entity type), simulates querying public data adapters (court records, business registries, property records, news), extracts named entities (PERSON, ORG, GPE, DATE, MONEY), calculates relevance scores based on exact name match, frequency, and context weight, clusters similar results, generates AI insight summaries with recurring entities, cross-source connections, suggested follow-ups, confidence levels, and supports importing selected discovery results into case evidence. All searches are user-initiated, logged, and auditable.",
+  "agent_type": "json",
+  "accessor": "result",
+  "auto_generated": true,
+  "response_schema": {
+    "action": "string",
+    "session_id": "string",
+    "search_query": "string",
+    "sources_queried": [
+      "string"
+    ],
+    "results": [
+      {
+        "result_id": "string",
+        "source_name": "string",
+        "title": "string",
+        "snippet": "string",
+        "date": "string",
+        "url": "string",
+        "extracted_entities": [
+          {
+            "name": "string",
+            "type": "string"
+          }
+        ],
+        "relevance_score": "number",
+        "cluster_id": "string",
+        "metadata": "string"
+      }
+    ],
+    "clusters": [
+      {
+        "cluster_id": "string",
+        "label": "string",
+        "result_count": "number",
+        "common_entities": [
+          "string"
+        ]
+      }
+    ],
+    "ai_insights": {
+      "summary": "string",
+      "recurring_entities": [
+        {
+          "name": "string",
+          "type": "string",
+          "occurrence_count": "number",
+          "sources": [
+            "string"
+          ]
+        }
+      ],
+      "cross_source_connections": [
+        {
+          "entity": "string",
+          "sources": [
+            "string"
+          ],
+          "significance": "string"
+        }
+      ],
+      "suggested_followups": [
+        "string"
+      ],
+      "confidence_level": "number",
+      "significant_patterns": [
+        "string"
+      ]
+    },
+    "import_results": {
+      "imported_evidence_count": "number",
+      "imported_entity_count": "number",
+      "target_case_id": "string",
+      "import_details": [
+        {
+          "result_id": "string",
+          "evidence_id": "string",
+          "status": "string"
+        }
+      ]
+    },
+    "total_results": "number",
+    "message": "string",
+    "audit_entry": "string"
+  },
+  "example_response": {
+    "action": "Action performed: search, analyze, import, get_session",
+    "session_id": "UUID of the discovery session",
+    "search_query": "The original search query",
+    "sources_queried": [
+      "sample string"
+    ],
+    "results": [
+      {
+        "result_id": "sample string",
+        "source_name": "sample string",
+        "title": "sample string",
+        "snippet": "sample string",
+        "date": "sample string",
+        "url": "sample string",
+        "extracted_entities": [
+          {
+            "name": "sample string",
+            "type": "sample string"
+          }
+        ],
+        "relevance_score": 0,
+        "cluster_id": "sample string",
+        "metadata": "sample string"
+      }
+    ],
+    "clusters": [
+      {
+        "cluster_id": "sample string",
+        "label": "sample string",
+        "result_count": 0,
+        "common_entities": [
+          "sample string"
+        ]
+      }
+    ],
+    "ai_insights": {
+      "summary": "sample string",
+      "recurring_entities": [
+        {
+          "name": "sample string",
+          "type": "sample string",
+          "occurrence_count": 0,
+          "sources": [
+            "sample string"
+          ]
+        }
+      ],
+      "cross_source_connections": [
+        {
+          "entity": "sample string",
+          "sources": [
+            "sample string"
+          ],
+          "significance": "sample string"
+        }
+      ],
+      "suggested_followups": [
+        "sample string"
+      ],
+      "confidence_level": 0,
+      "significant_patterns": [
+        "sample string"
+      ]
+    },
+    "import_results": {
+      "imported_evidence_count": 0,
+      "imported_entity_count": 0,
+      "target_case_id": "sample string",
+      "import_details": [
+        {
+          "result_id": "sample string",
+          "evidence_id": "sample string",
+          "status": "sample string"
+        }
+      ]
+    },
+    "total_results": 0,
+    "message": "Human-readable response message",
+    "audit_entry": "Audit log entry for this action"
+  }
+}
